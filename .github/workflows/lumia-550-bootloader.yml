@@ -1,0 +1,60 @@
+# Bootloader for the Lumia 550 (devices/microsoft-saimaa): BootShim.efi and
+# lk1st-msm8909 as emmc_appsboot.mbn, uploaded as a workflow artifact only
+# (no release). Runs on changes to the port or to the microSD patch, and by
+# hand with other memory addresses while the phone's UEFI memory map is
+# being worked out.
+name: Lumia 550 bootloader
+
+on:
+  push:
+    paths:
+      - "devices/microsoft-saimaa/**"
+      - "lk/cheip-sd.patch"
+      - ".github/workflows/lumia-550-bootloader.yml"
+  workflow_dispatch:
+    inputs:
+      membase:
+        description: "MEMBASE (empty: build.sh default)"
+        required: false
+      base_addr:
+        description: "BASE_ADDR (empty: build.sh default)"
+        required: false
+      scratch_addr:
+        description: "SCRATCH_ADDR (empty: build.sh default)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    # same toolchain as the Lumia 735 lk1st job of release.yml, which once
+    # hung on a slow Ubuntu mirror
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: sudo apt-get update -q && sudo apt-get install -y -q gcc-arm-none-eabi device-tree-compiler
+      - name: Build
+        env:
+          IN_MEMBASE: ${{ inputs.membase }}
+          IN_BASE_ADDR: ${{ inputs.base_addr }}
+          IN_SCRATCH_ADDR: ${{ inputs.scratch_addr }}
+        run: |
+          for name in IN_MEMBASE IN_BASE_ADDR IN_SCRATCH_ADDR; do
+            value=$(printenv "$name" || true)
+            [ -z "$value" ] && continue
+            if ! printf '%s' "$value" | grep -Eq '^0x[0-9A-Fa-f]{1,8}$'; then
+              echo "::error::$name must be a hex address like 0x8F600000, got: $value"
+              exit 1
+            fi
+            export "${name#IN_}=$value"
+          done
+          CHEIP_OUT="$PWD/out" sh devices/microsoft-saimaa/build.sh
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lumia-550-bootloader-${{ github.sha }}
+          path: out/
+          if-no-files-found: error
