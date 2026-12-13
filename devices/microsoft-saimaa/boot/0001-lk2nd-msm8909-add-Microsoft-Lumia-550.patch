@@ -1,0 +1,52 @@
+From d88bb48989fa7bc63ea99729ec8d7a151db2bbba Mon Sep 17 00:00:00 2001
+From: Cheip OS <cheipstudio@gmail.com>
+Date: Sun, 13 Dec 2026 11:36:23 +0100
+Subject: [PATCH] lk2nd: msm8909: Add Microsoft Lumia 550 (saimaa)
+
+Device entry for the Lumia 550 (RM-1127), started from the Windows Phone
+UEFI through BootShim as lk1st. The IDs (msm-id 245 = MSM8909, board-id 8 = MTP)
+are those of the 2022 Mainline4Lumia saimaa tree. Its lk2nd,relocate-fb
+property no longer exists in lk2nd: the framebuffer is relocated at run
+time with lk2nd.pass-simplefb=relocate.
+---
+ .../dts/msm8909/msm8909-microsoft-saimaa.dts    | 17 +++++++++++++++++
+ lk2nd/device/dts/msm8909/rules.mk               |  1 +
+ 2 files changed, 18 insertions(+)
+ create mode 100644 lk2nd/device/dts/msm8909/msm8909-microsoft-saimaa.dts
+
+diff --git a/lk2nd/device/dts/msm8909/msm8909-microsoft-saimaa.dts b/lk2nd/device/dts/msm8909/msm8909-microsoft-saimaa.dts
+new file mode 100644
+index 0000000..ef6e966
+--- /dev/null
++++ b/lk2nd/device/dts/msm8909/msm8909-microsoft-saimaa.dts
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: BSD-3-Clause
++
++#include <skeleton32.dtsi>
++#include <lk2nd.dtsi>
++
++/ {
++	qcom,msm-id = <QCOM_ID_MSM8909 0>;
++	qcom,board-id = <QCOM_BOARD_ID_MTP 0>;
++	compatible = "qcom,msm8909-mtp", "qcom,msm8909", "qcom,mtp";
++};
++
++&lk2nd {
++	model = "Microsoft Lumia 550";
++	compatible = "microsoft,saimaa";
++
++	lk2nd,dtb-files = "msm8909-microsoft-saimaa";
++};
+diff --git a/lk2nd/device/dts/msm8909/rules.mk b/lk2nd/device/dts/msm8909/rules.mk
+index f8701da..1d60b06 100644
+--- a/lk2nd/device/dts/msm8909/rules.mk
++++ b/lk2nd/device/dts/msm8909/rules.mk
+@@ -15,4 +15,5 @@ ADTBS += \
+ 	$(LOCAL_DIR)/apq8009w-wtp.dtb \
+ 	$(LOCAL_DIR)/apq8009-qrd.dtb \
+ 	$(LOCAL_DIR)/msm8909-orbic-rc2200l.dtb \
++	$(LOCAL_DIR)/msm8909-microsoft-saimaa.dtb \
+ 
+-- 
+2.53.0
+
